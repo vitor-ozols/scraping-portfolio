@@ -1,0 +1,142 @@
+from bs4 import BeautifulSoup
+from selenium import webdriver
+import time
+import re
+import csv
+from selenium.webdriver.common.keys import Keys
+
+
+# Baixar o chrome selenium da versão do Google Crome do seu PC
+driver = webdriver.Chrome()
+
+driver.get("https://portal.example.invalid/home/")
+driver.find_element_by_xpath('//*[@id="xf-4"]/button').click()
+time.sleep(2)
+driver.find_element_by_xpath('REPLACE_ME').send_keys('REPLACE_ME')
+driver.find_element_by_xpath('//*[@id="next-btn"]').click()
+time.sleep(2)
+driver.find_element_by_xpath('REPLACE_ME').send_keys('REPLACE_ME')
+driver.find_element_by_xpath('//*[@id="loginSubmitButton"]').click()
+time.sleep(2)
+driver.find_element_by_xpath('/html/body/app-root/div/div/div[1]/app-tiles/div[2]/div[1]/app-tile/a/div/div').click()
+with open('codigos-mbb.csv', "r", encoding="utf-8") as lb:
+    reader = csv.reader(lb)
+    for r in reader:
+        try:
+            # Pega o XPath do iframe e atribui a uma variável
+            iframe = driver.find_element_by_xpath('//*[@id="layoutContainers"]/div/div[2]/div/div/section/div[2]/ri-tlv-app/ri-tlv-job-content/div[2]/ri-tlv-partsinquiry/div/iframe')
+            # Muda o foco para o iframe
+            driver.switch_to.frame(iframe)
+            elemento = driver.find_element_by_css_selector('div.searchInput')
+            elemento2 = elemento.find_element_by_tag_name('input')
+            elemento2.send_keys(r[0])
+            elemento2.send_keys(Keys.ENTER)
+
+            time.sleep(2)
+            driver.find_element_by_xpath('//*[@id="REPLACE_IDENTIFIER:partsearch:withoutNav:0:selectPartNumber"]').click()
+            time.sleep(2)
+            denominacao = driver.find_element_by_xpath('//*[@id="REPLACE_IDENTIFIER:partsearch:withNav:0:REPLACE_IDENTIFIER"]').text
+            modelo = driver.find_element_by_xpath('//*[@id="REPLACE_IDENTIFIER:partsearch:withNav:0:REPLACE_IDENTIFIER"]').text
+            grupo = driver.find_element_by_xpath('//*[@id="REPLACE_IDENTIFIER:partsearch:withNav:0:REPLACE_IDENTIFIER"]').text
+            subgrupo = driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[1]/div[2]/div[2]/div/div[2]/div[1]/table/tbody/tr/td[5]/span').text
+            driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[1]/div[2]/div[2]/div/div[2]/div[1]/table/tbody/tr/td[1]/a').click()
+            time.sleep(2)
+
+            # Aqui seleciona o tipo de carro, caso questione
+            try:
+                counter = 0
+                selecionar = int(1)
+                for elemento in driver.find_elements_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[4]/div[2]/div[1]/div[2]/table/tbody/tr[*]/td[2]'):
+                    counter += 1
+                    if elemento.text in 'Van, Caminhão, Ônibus':
+                        selecionar = int(counter)
+                        break
+                driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[4]/div[2]/div[1]/div[2]/table/tbody/tr[' + str(selecionar) + ']/td[1]').click()
+                time.sleep(1)
+                driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[4]/div[2]/div[2]/button').click()
+                time.sleep(2)
+            except:
+                pass
+
+            #extrair dados pagina produto
+            try:
+                img = driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/div[4]/form[2]/div[1]/div/div[4]/div[1]/div[2]/div[4]/div[1]/div/div[2]/div[2]/div/div[3]/div[1]/div[3]/img')
+                linkimage = img.get_attribute('src')
+            except:
+                linkimage = ''
+                pass
+
+            try:
+                bolinha = driver.find_element_by_css_selector('span.rc-blockui-disabled.callout-active.callout-selected')
+                cordenada_x = bolinha.get_attribute('data-pos-x')
+                cordenada_y = bolinha.get_attribute('data-pos-y')
+                cordenada_h = bolinha.get_attribute('data-height')
+                cordenada_w = bolinha.get_attribute('data-width')
+            except:
+                cordenada_h = ''
+                cordenada_y = ''
+                cordenada_x = ''
+                cordenada_w = ''
+                pass
+            try:
+                nome2 =
+
+
+
+
+
+
+            # Retorna para a janela principal (fora do iframe)
+            driver.switch_to.default_content()
+            # Retornar para página de pesquisa
+            driver.find_element_by_xpath('/html/body/div[1]/div[2]/div[3]/div/div[2]/div/div/section/div[2]/ri-tlv-app/ri-tlv-job-content/div[1]/ri-tlv-navigation/ri-tlv-navigation-item[1]/div/div[1]/div[3]/ri-tlv-navigation-item-footer').click()
+            time.sleep(2)
+            with open('result.txt', 'a', encoding='utf-8') as txt:
+                txt.write(r[0] + '\t' + denominacao + '\t' + modelo + '\t' + grupo + '\t' + subgrupo + '\n')
+                txt.close()
+        except Exception as e:
+            #fechar iframe da tela "Selecione um números da peça:"
+            try:
+                driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[1]/div[2]/div[1]/a').click()
+                time.sleep(2)
+            except:
+                pass
+            try:
+                driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div[1]/div[1]/div[2]/div[1]/a').click()
+                time.sleep(2)
+            except:
+                pass
+            try:
+                driver.find_element_by_xpath('/html/body/div[1]/div/div/div[2]/div/div/section/div[2]/form/div/div/div[4]/div[1]/a').click()
+                time.sleep(2)
+            except:
+                pass
+            try:
+                driver.switch_to.default_content()
+                driver.find_element_by_xpath('/html/body/div[1]/div[2]/div[3]/div/div[2]/div/div/section/div[2]/ri-tlv-app/ri-tlv-job-content/div[1]/ri-tlv-navigation/ri-tlv-navigation-item[1]/div/div[1]/div[3]/ri-tlv-navigation-item-footer').click()
+                time.sleep(2)
+            except:
+                pass
+            try:
+                iframe = driver.find_element_by_xpath(
+                    '//*[@id="layoutContainers"]/div/div[2]/div/div/section/div[2]/ri-tlv-app/ri-tlv-job-content/div[2]/ri-tlv-partsinquiry/div/iframe')
+                # Muda o foco para o iframe
+                driver.switch_to.frame(iframe)
+                elemento = driver.find_element_by_css_selector('div.searchInput')
+                elemento2 = elemento.find_element_by_tag_name('input')
+                elemento2.clear()
+            except:
+                pass
+
+
+
+
+
+
+
+
+
+
+            driver.switch_to.default_content()
+            print(e)
+            pass

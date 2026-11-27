@@ -2,6 +2,8 @@
 
 Three Python workflows for collecting product data and assets. The examples run against a small local catalog with synthetic data.
 
+[Browse the full source archive](legacy/) for the original projects, including distinct variants and project configuration.
+
 | Workflow | Implementation | Output |
 | --- | --- | --- |
 | Product catalog | Scrapy follows product links and pagination, respects robots.txt and limits request concurrency per domain | JSON Lines with SKUs, product descriptions, specifications and image URLs |

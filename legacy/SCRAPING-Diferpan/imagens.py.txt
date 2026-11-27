@@ -1,0 +1,19 @@
+import requests
+import csv
+from PIL import  Image
+from io import BytesIO
+
+with open('lista_links.csv', 'r', encoding='utf-8') as lb:
+    reader = csv.reader(lb, delimiter='\t')
+
+    for r in reader:
+
+            Letras = ['.jpg', '_b.jpg', '_c.jpg', '_d.jpg', '_p.jpg']
+
+            link = ('https://cdn.diferpan.com.br/produtos/') + str(item)) + '/' + str[Letras]
+            result = requests.get(link)
+            src = result.content
+            soup = BeautifulSoup(src, 'lxml')
+            Tudo = soup.find_all("body")
+            csvwriter.writerow(Tudo)
+            print(Tudo)
